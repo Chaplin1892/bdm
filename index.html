@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AE·CRM">
+<meta name="theme-color" content="#0b0d11">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>AE·CRM</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b0d11;
+  --bg2: #13161d;
+  --bg3: #1a1e28;
+  --border: #252a38;
+  --border2: #2e3547;
+  --accent: #f0b429;
+  --text: #e4e8f0;
+  --text2: #8892a4;
+  --text3: #555e72;
+  --red: #e05252;
+  --green: #3ecf8e;
+  --blue: #4a9eff;
+  --purple: #a78bfa;
+  --orange: #fb923c;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bot: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: 'Noto Sans KR', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── ALARM BANNER ── */
+#alarm-banner {
+  background: linear-gradient(90deg, #7f1d1d, #991b1b);
+  border-bottom: 1px solid rgba(224,82,82,0.4);
+  padding: 10px 16px;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  flex-shrink: 0;
+  padding-top: calc(10px + var(--safe-top));
+}
+#alarm-banner.show { display: flex; }
+#alarm-banner-icon { font-size: 18px; flex-shrink: 0; }
+#alarm-banner-text { flex: 1; font-size: 13px; line-height: 1.4; }
+#alarm-banner-text strong { color: #fca5a5; }
+#alarm-banner-close {
+  background: none; border: none; color: rgba(255,255,255,0.5);
+  font-size: 18px; cursor: pointer; padding: 0 4px; flex-shrink: 0;
+}
+
+/* ── HEADER ── */
+header {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+  flex-shrink: 0;
+}
+.logo {
+  display: flex; align-items: center; gap: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 15px; font-weight: 600; color: var(--accent);
+  letter-spacing: 0.06em;
+}
+.logo-dot { width: 7px; height: 7px; background: var(--accent); border-radius: 50%; box-shadow: 0 0 6px var(--accent); }
+.header-actions { display: flex; gap: 8px; align-items: center; }
+.icon-btn {
+  background: none; border: 1px solid var(--border2);
+  color: var(--text2); border-radius: 8px;
+  width: 36px; height: 36px; cursor: pointer; font-size: 16px;
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+}
+.icon-btn .badge {
+  position: absolute; top: -5px; right: -5px;
+  background: var(--red); color: #fff;
+  font-size: 9px; font-weight: 700;
+  width: 16px; height: 16px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ── TAB BAR ── */
+#tab-bar {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-shrink: 0;
+}
+.tab-btn {
+  flex: 1; padding: 10px 4px; background: none; border: none;
+  color: var(--text3); font-size: 11px; cursor: pointer;
+  font-family: 'Noto Sans KR', sans-serif;
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s; display: flex; flex-direction: column;
+  align-items: center; gap: 3px;
+}
+.tab-btn .tab-icon { font-size: 17px; }
+.tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tab-badge {
+  background: var(--red); color: #fff;
+  font-size: 9px; font-weight: 700;
+  padding: 1px 5px; border-radius: 99px; line-height: 1.4;
+  display: none;
+}
+.tab-badge.show { display: inline-block; }
+
+/* ── SCROLL AREA ── */
+#scroll-area {
+  flex: 1; overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: calc(16px + var(--safe-bot));
+}
+
+/* ── KPI STRIP ── */
+.kpi-strip {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 1px; background: var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.kpi-cell {
+  background: var(--bg2); padding: 12px 10px; text-align: center;
+}
+.kpi-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 22px; font-weight: 600; line-height: 1;
+}
+.kpi-lbl { font-size: 9px; color: var(--text3); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.06em; }
+.kpi-num.yellow { color: var(--accent); }
+.kpi-num.red { color: var(--red); }
+.kpi-num.blue { color: var(--blue); }
+.kpi-num.green { color: var(--green); }
+
+/* ── SEARCH ── */
+.search-wrap { padding: 12px 14px 8px; }
+.search-input {
+  width: 100%; background: var(--bg3);
+  border: 1px solid var(--border2); border-radius: 8px;
+  color: var(--text); padding: 9px 14px; font-size: 14px;
+  font-family: 'Noto Sans KR', sans-serif; outline: none;
+}
+.search-input:focus { border-color: var(--accent); }
+.search-input::placeholder { color: var(--text3); }
+
+/* ── LIST ── */
+.list-section-label {
+  font-size: 10px; color: var(--text3);
+  letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700;
+  padding: 10px 14px 6px;
+}
+
+.adv-card {
+  margin: 0 12px 8px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.adv-card:active { opacity: 0.85; }
+.adv-card.urgent { border-color: rgba(224,82,82,0.5); }
+.adv-card.soon { border-color: rgba(251,146,60,0.4); }
+
+.card-top {
+  padding: 12px 14px 10px;
+  display: flex; align-items: flex-start; gap: 10px;
+}
+.card-heat-dot {
+  width: 8px; height: 8px; border-radius: 50%; margin-top: 5px; flex-shrink: 0;
+}
+.heat-hot { background: var(--red); box-shadow: 0 0 6px var(--red); }
+.heat-warm { background: var(--orange); box-shadow: 0 0 6px var(--orange); }
+.heat-cold { background: var(--blue); }
+.heat-pending { background: var(--purple); }
+.heat-contact { background: var(--green); }
+
+.card-main { flex: 1; min-width: 0; }
+.card-name { font-weight: 700; font-size: 15px; line-height: 1.2; }
+.card-meta {
+  font-size: 11px; color: var(--text2); margin-top: 3px;
+  display: flex; gap: 6px; align-items: center; flex-wrap: wrap;
+}
+.card-meta-sep { color: var(--border2); }
+
+.card-next-label {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.04em;
+  flex-shrink: 0; margin-top: 2px;
+}
+.next-overdue { color: var(--red); }
+.next-soon { color: var(--orange); }
+.next-ok { color: var(--text3); }
+
+.card-bottom {
+  padding: 8px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--bg3);
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 8px;
+}
+.card-status { font-size: 11px; color: var(--text2); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pt-chip {
+  font-size: 10px; font-weight: 700; padding: 2px 7px;
+  border-radius: 4px; flex-shrink: 0;
+}
+.pt-yes { background: rgba(74,158,255,0.15); color: var(--blue); border: 1px solid rgba(74,158,255,0.3); }
+.pt-direct { background: rgba(62,207,142,0.15); color: var(--green); border: 1px solid rgba(62,207,142,0.3); }
+
+/* ── DETAIL SHEET ── */
+#detail-sheet {
+  position: fixed; inset: 0; z-index: 80;
+  display: flex; flex-direction: column;
+  transform: translateY(100%);
+  transition: transform 0.32s cubic-bezier(0.32,0,0.67,0);
+  pointer-events: none;
+}
+#detail-sheet.open {
+  transform: translateY(0);
+  pointer-events: auto;
+}
+#sheet-backdrop {
+  position: absolute; inset: 0;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(2px);
+}
+#sheet-body {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: var(--bg2);
+  border-radius: 18px 18px 0 0;
+  max-height: 92vh;
+  display: flex; flex-direction: column;
+  padding-bottom: var(--safe-bot);
+}
+.sheet-handle {
+  width: 36px; height: 4px; background: var(--border2);
+  border-radius: 99px; margin: 10px auto 0;
+  flex-shrink: 0;
+}
+.sheet-header {
+  padding: 12px 16px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: flex-start; gap: 10px;
+  flex-shrink: 0;
+}
+.sheet-title { font-size: 17px; font-weight: 700; flex: 1; }
+.sheet-agency { font-size: 12px; color: var(--text2); margin-top: 3px; }
+.sheet-close-btn {
+  background: var(--bg3); border: none; color: var(--text2);
+  width: 30px; height: 30px; border-radius: 50%;
+  font-size: 16px; cursor: pointer; display: flex;
+  align-items: center; justify-content: center; flex-shrink: 0;
+}
+.sheet-scroll { overflow-y: auto; flex: 1; -webkit-overflow-scrolling: touch; }
+.sheet-tabs {
+  display: flex; border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.sheet-tab {
+  flex: 1; padding: 10px 6px; background: none; border: none;
+  color: var(--text3); font-size: 12px; cursor: pointer;
+  font-family: 'Noto Sans KR', sans-serif;
+  border-bottom: 2px solid transparent;
+}
+.sheet-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* sheet content */
+.sheet-section { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+.sheet-section:last-child { border-bottom: none; }
+.s-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; margin-bottom: 8px; }
+
+.info-grid { display: flex; flex-direction: column; gap: 7px; }
+.info-row { display: flex; gap: 8px; }
+.info-key { font-size: 11px; color: var(--text3); min-width: 60px; padding-top: 1px; }
+.info-val { font-size: 13px; color: var(--text); flex: 1; line-height: 1.5; }
+
+/* badges */
+.badge {
+  display: inline-block; padding: 2px 8px;
+  border-radius: 4px; font-size: 10px; font-weight: 700;
+}
+.badge-hot { background: rgba(224,82,82,0.18); color: var(--red); border: 1px solid rgba(224,82,82,0.3); }
+.badge-warm { background: rgba(251,146,60,0.18); color: var(--orange); border: 1px solid rgba(251,146,60,0.3); }
+.badge-cold { background: rgba(74,158,255,0.18); color: var(--blue); border: 1px solid rgba(74,158,255,0.3); }
+.badge-pending { background: rgba(167,139,250,0.18); color: var(--purple); border: 1px solid rgba(167,139,250,0.3); }
+.badge-contact { background: rgba(62,207,142,0.18); color: var(--green); border: 1px solid rgba(62,207,142,0.3); }
+
+/* plan cards */
+.plan-card {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 8px; padding: 11px 13px; margin-bottom: 8px;
+}
+.plan-date { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent); font-weight: 600; }
+.plan-tag { font-size: 10px; color: var(--text3); margin: 2px 0 4px; }
+.plan-msg { font-size: 12px; color: var(--text2); line-height: 1.5; }
+
+/* history */
+.hist-item {
+  display: flex; gap: 10px; padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+}
+.hist-item:last-child { border-bottom: none; }
+.hist-date { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text3); min-width: 68px; padding-top: 2px; }
+.hist-body { flex: 1; }
+.hist-type { font-size: 10px; font-weight: 700; color: var(--accent); margin-bottom: 2px; }
+.hist-memo { font-size: 12px; color: var(--text2); line-height: 1.4; }
+
+/* log form */
+.log-form { display: flex; flex-direction: column; gap: 10px; }
+.form-row { display: flex; gap: 8px; }
+.form-label { font-size: 11px; color: var(--text3); margin-bottom: 5px; }
+.form-input, .form-select, .form-textarea {
+  width: 100%; background: var(--bg3);
+  border: 1px solid var(--border2); border-radius: 8px;
+  color: var(--text); padding: 10px 12px; font-size: 14px;
+  font-family: 'Noto Sans KR', sans-serif; outline: none;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); }
+.form-textarea { min-height: 80px; resize: none; line-height: 1.5; }
+.form-select { cursor: pointer; }
+.form-input::placeholder, .form-textarea::placeholder { color: var(--text3); }
+
+.auto-chip {
+  font-size: 10px; color: var(--text3); display: flex;
+  align-items: center; gap: 4px; margin-top: -4px;
+}
+.auto-chip span { color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+
+.btn { 
+  padding: 12px 18px; border-radius: 8px; border: none;
+  font-size: 14px; font-weight: 700; cursor: pointer;
+  font-family: 'Noto Sans KR', sans-serif; transition: opacity 0.15s;
+}
+.btn:active { opacity: 0.8; }
+.btn-primary { background: var(--accent); color: #000; width: 100%; }
+.btn-secondary { background: var(--bg3); color: var(--text2); border: 1px solid var(--border2); }
+.btn-danger { background: rgba(224,82,82,0.1); color: var(--red); border: 1px solid rgba(224,82,82,0.3); flex: 1; }
+
+/* ── ADD/EDIT MODAL ── */
+#modal-overlay {
+  position: fixed; inset: 0; z-index: 120;
+  background: rgba(0,0,0,0.75);
+  display: none; align-items: flex-end; justify-content: center;
+}
+#modal-overlay.open { display: flex; }
+#modal-box {
+  background: var(--bg2); border-radius: 18px 18px 0 0;
+  width: 100%; max-height: 92vh;
+  overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 20px 16px calc(20px + var(--safe-bot));
+  display: flex; flex-direction: column; gap: 14px;
+}
+.modal-handle { width: 36px; height: 4px; background: var(--border2); border-radius: 99px; margin: 0 auto 8px; }
+.modal-title { font-size: 17px; font-weight: 700; }
+
+/* ── NOTIFY TOAST ── */
+#toast {
+  position: fixed; bottom: calc(24px + var(--safe-bot)); left: 50%; transform: translateX(-50%) translateY(80px);
+  background: var(--bg3); border: 1px solid var(--accent);
+  border-radius: 10px; padding: 11px 18px;
+  font-size: 13px; color: var(--accent); z-index: 999;
+  white-space: nowrap; opacity: 0;
+  transition: all 0.3s;
+}
+#toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+/* ── ALARM LIST VIEW ── */
+#alarm-view { display: none; }
+#alarm-view.active { display: block; }
+.alarm-card {
+  margin: 0 12px 8px;
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 10px; overflow: hidden; cursor: pointer;
+}
+.alarm-card.urgent { border-color: rgba(224,82,82,0.5); }
+.alarm-card-inner { padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+.alarm-card-name { font-weight: 700; font-size: 15px; }
+.alarm-card-when { font-size: 12px; font-family: 'JetBrains Mono', monospace; }
+.alarm-card-msg { font-size: 12px; color: var(--text2); line-height: 1.4; margin-top: 2px; }
+
+/* ── LIST VIEW ── */
+#list-view { display: none; }
+#list-view.active { display: block; }
+
+/* ── EMPTY ── */
+.empty-state { text-align: center; padding: 48px 20px; color: var(--text3); font-size: 13px; }
+.empty-state .empty-icon { font-size: 36px; margin-bottom: 12px; }
+
+/* scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
+</style>
+</head>
+<body>
+
+<!-- ALARM BANNER -->
+<div id="alarm-banner" onclick="goToAlarms()">
+  <div id="alarm-banner-icon">🔔</div>
+  <div id="alarm-banner-text"></div>
+  <button id="alarm-banner-close" onclick="event.stopPropagation(); closeBanner()">✕</button>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo"><div class="logo-dot"></div>AE·CRM</div>
+  <div class="header-actions">
+    <button class="icon-btn" onclick="openAddModal()" title="추가">＋</button>
+    <button class="icon-btn" onclick="goToAlarms()" title="알람" id="alarm-icon-btn">
+      🔔<div class="badge" id="alarm-badge" style="display:none"></div>
+    </button>
+  </div>
+</header>
+
+<!-- TAB BAR -->
+<div id="tab-bar">
+  <button class="tab-btn active" onclick="setTab('all',this)" id="tab-all">
+    <span class="tab-icon">◈</span>전체
+  </button>
+  <button class="tab-btn" onclick="setTab('urgent',this)" id="tab-urgent">
+    <span class="tab-icon">⚡</span>긴급
+    <span class="tab-badge" id="badge-urgent"></span>
+  </button>
+  <button class="tab-btn" onclick="setTab('week',this)" id="tab-week">
+    <span class="tab-icon">📅</span>이번주
+    <span class="tab-badge" id="badge-week"></span>
+  </button>
+  <button class="tab-btn" onclick="setTab('pt',this)" id="tab-pt">
+    <span class="tab-icon">🎯</span>PT
+  </button>
+</div>
+
+<!-- SCROLL AREA -->
+<div id="scroll-area">
+  <!-- KPI -->
+  <div class="kpi-strip">
+    <div class="kpi-cell"><div class="kpi-num yellow" id="kpi-total">0</div><div class="kpi-lbl">전체</div></div>
+    <div class="kpi-cell"><div class="kpi-num red" id="kpi-urgent">0</div><div class="kpi-lbl">긴급</div></div>
+    <div class="kpi-cell"><div class="kpi-num blue" id="kpi-week">0</div><div class="kpi-lbl">이번주</div></div>
+    <div class="kpi-cell"><div class="kpi-num green" id="kpi-pt">0</div><div class="kpi-lbl">PT</div></div>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="search-wrap">
+    <input class="search-input" id="search-input" placeholder="광고주·담당자 검색…" oninput="renderList()">
+  </div>
+
+  <!-- LIST -->
+  <div id="list-container"></div>
+</div>
+
+<!-- DETAIL SHEET -->
+<div id="detail-sheet">
+  <div id="sheet-backdrop" onclick="closeSheet()"></div>
+  <div id="sheet-body">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div style="flex:1">
+        <div class="sheet-title" id="s-name"></div>
+        <div class="sheet-agency" id="s-agency"></div>
+      </div>
+      <button class="sheet-close-btn" onclick="closeSheet()">✕</button>
+    </div>
+    <div class="sheet-tabs">
+      <button class="sheet-tab active" onclick="setSheetTab('info',this)">정보</button>
+      <button class="sheet-tab" onclick="setSheetTab('plan',this)">연락계획</button>
+      <button class="sheet-tab" onclick="setSheetTab('log',this)">연락기록</button>
+      <button class="sheet-tab" onclick="setSheetTab('write',this)">✏️ 기록추가</button>
+    </div>
+    <div class="sheet-scroll" id="sheet-content"></div>
+  </div>
+</div>
+
+<!-- ADD/EDIT MODAL -->
+<div id="modal-overlay" onclick="closeModalOutside(event)">
+  <div id="modal-box">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-title">광고주 추가</div>
+    <div>
+      <div class="form-label">광고주명 *</div>
+      <input class="form-input" id="m-name" placeholder="예: 웅진프리드라이프">
+    </div>
+    <div>
+      <div class="form-label">현대(기존) 대행사</div>
+      <input class="form-input" id="m-agency" placeholder="예: SM C&C">
+    </div>
+    <div>
+      <div class="form-label">담당자</div>
+      <input class="form-input" id="m-contact" placeholder="예: 이성복 과장">
+    </div>
+    <div>
+      <div class="form-label">개발현황 메모</div>
+      <input class="form-input" id="m-status" placeholder="예: 연말 PT 예상">
+    </div>
+    <div>
+      <div class="form-label">참고사항</div>
+      <textarea class="form-textarea" id="m-notes" placeholder="주요 컨텍스트 메모"></textarea>
+    </div>
+    <div>
+      <div class="form-label">온도 / 상태</div>
+      <select class="form-select" id="m-heat" onchange="updateCycleHint()">
+        <option value="hot">🔴 HOT</option>
+        <option value="warm">🟠 WARM</option>
+        <option value="cold" selected>🔵 COLD</option>
+        <option value="pending">🟣 PT 준비 중</option>
+        <option value="contact">🟢 PT 진행 중</option>
+      </select>
+      <div class="auto-chip" style="margin-top:6px" id="cycle-hint">⚡ COLD 기준 — 자동 연락주기 <span>42일 (6주)</span></div>
+    </div>
+    <div>
+      <div class="form-label">PT 파이프라인</div>
+      <select class="form-select" id="m-pt">
+        <option value="no">해당 없음</option>
+        <option value="yes">🎯 PT 대상</option>
+        <option value="direct">🟢 수의 영입 추진</option>
+      </select>
+    </div>
+    <div>
+      <div class="form-label">다음 연락 예정일</div>
+      <input class="form-input" type="date" id="m-next">
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-secondary" onclick="closeModal()" style="flex:1">취소</button>
+      <button class="btn btn-primary" onclick="saveModal()" style="flex:2">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════
+
+const INITIAL = [
+  {id:1,name:'웅진프리드라이프',agency:'SM C&C',contact:'이성복 과장',
+   statusText:'현대행사 계약 종료 후 연말-26초 PT 예상',
+   notes:'콜드콜로 컨택 완료 후 통화/문자로 관리 중. 마지막 통화는 26년 3월 중순.',
+   heat:'hot',pt:'yes',lastContact:'2026-03-15',nextContact:'2026-04-05',cycle:21,
+   history:[
+     {date:'2026-03-15',type:'통화',memo:'근황 파악. PT 시점 연말~26초로 확인.'},
+     {date:'2026-02-10',type:'문자',memo:'설 인사 겸 안부 문자 발송. 회신 있음.'}
+   ],
+   plans:[
+     {date:'2026-04-05',tag:'정기 연락',msg:'벚꽃 시즌 안부 + 업계 인사이트 공유. PT 일정 진전 여부 파악.'},
+     {date:'2026-06-01',tag:'시즌 이슈',msg:'상반기 결산 시점, 하반기 캠페인 계획 공유 제안.'},
+   ]},
+  {id:2,name:'SK주식회사',agency:'대홍기획',contact:'유소연 팀장',
+   statusText:'현대행사 연말까지 계약. PT 미정.',
+   notes:'24년까지 대행 후 수성 실패. 주기적 연락했으나 회신 없는 상황. 마지막 카톡은 25년 12월 말.',
+   heat:'cold',pt:'yes',lastContact:'2025-12-28',nextContact:'2026-04-10',cycle:45,
+   history:[
+     {date:'2025-12-28',type:'카카오톡',memo:'연말 인사 발송. 회신 없음.'},
+     {date:'2025-09-01',type:'문자',memo:'추석 인사. 회신 없음.'}
+   ],
+   plans:[
+     {date:'2026-04-10',tag:'정기 연락',msg:'4월 안부 + 최근 업계 트렌드 공유. 부담 없는 짧은 문자.'},
+     {date:'2026-07-01',tag:'PT 타이밍',msg:'연말 PT 준비 시점 공략. 제안서 미팅 요청.'},
+   ]},
+  {id:3,name:'앳홈(미닉스)',agency:'-',contact:'나주영 팀장',
+   statusText:'수의계약 추진 / 크리덴셜 PT 4/9 예정',
+   notes:'크리덴셜 PT 준비 중. 4월 9일 예정.',
+   heat:'pending',pt:'direct',lastContact:'2026-03-20',nextContact:'2026-04-07',cycle:7,
+   history:[{date:'2026-03-20',type:'미팅',memo:'PT 일정 조율. 4/9 크리덴셜 PT 확정.'}],
+   plans:[
+     {date:'2026-04-07',tag:'PT 직전',msg:'PT 이틀 전 확인 문자. 자료 준비 완료 및 기대감 전달.'},
+     {date:'2026-04-09',tag:'PT 당일',msg:'PT 이후 감사 문자 발송.'},
+   ]},
+  {id:4,name:'아워홈(HMR·온더고)',agency:'애드쿠아',contact:'송윤지',
+   statusText:'',
+   notes:'콜드메일로 컨택 (25년). 이후 별도 회신이나 추가 컨택 없음.',
+   heat:'cold',pt:'no',lastContact:'2025-06-01',nextContact:'2026-04-15',cycle:60,
+   history:[{date:'2025-06-01',type:'이메일',memo:'콜드메일 발송. 회신 없음.'}],
+   plans:[
+     {date:'2026-04-15',tag:'재접촉',msg:'가정간편식 트렌드 인사이트 담아 재컨택.'},
+   ]},
+  {id:5,name:'다이닝브랜즈그룹',agency:'HSAD',contact:'이재경 주임',
+   statusText:'컨택 전',
+   notes:'아직 컨택 전 단계. HSAD 대행 중. 첫 접촉 전략 필요.',
+   heat:'cold',pt:'no',lastContact:'',nextContact:'2026-04-20',cycle:60,
+   history:[],
+   plans:[{date:'2026-04-20',tag:'첫 컨택',msg:'외식 브랜드 디지털 마케팅 트렌드 공유로 첫 콜드메일.'}]},
+  {id:6,name:'NOL 유니버스',agency:'HSAD',contact:'이선영 리더(구매팀)',
+   statusText:'하반기 PT 예상',
+   notes:'26년 초 PT 참여 의사 밝혔으나 클라이언트 사정으로 PT 무산, 지연 중.',
+   heat:'warm',pt:'yes',lastContact:'2026-01-15',nextContact:'2026-04-01',cycle:30,
+   history:[{date:'2026-01-15',type:'문자',memo:'PT 지연 안내 받음. 하반기 재개 가능성 언급.'}],
+   plans:[
+     {date:'2026-04-01',tag:'정기 연락',msg:'근황 체크 + 하반기 PT 일정 진전 여부 파악.'},
+     {date:'2026-06-15',tag:'PT 타이밍',msg:'하반기 PT 공식 일정 확인 및 참여 의향 재확인.'},
+   ]},
+  {id:7,name:'KCC클렌체',agency:'-',contact:'정민구 팀장',
+   statusText:'PT 계획 미정',
+   notes:'25년 초 PT 참여했으나 패. 26년 2월 문자 연락 재개.',
+   heat:'warm',pt:'yes',lastContact:'2026-02-10',nextContact:'2026-04-05',cycle:45,
+   history:[
+     {date:'2026-02-10',type:'문자',memo:'안부 문자. PT 계획 미정 확인.'},
+     {date:'2025-03-01',type:'PT',memo:'PT 참여. 최종 미선정.'}
+   ],
+   plans:[{date:'2026-04-05',tag:'정기 연락',msg:'봄 안부 + 건자재 시즌 마케팅 인사이트 공유.'}]},
+  {id:8,name:'어댑트',agency:'내부제작',contact:'박정하 대표',
+   statusText:'PPL 외 대행범위 논의중',
+   notes:'대행 중이나 업무 대폭 축소. 대표와는 1년 이상 소통 없었음.',
+   heat:'warm',pt:'direct',lastContact:'2025-02-01',nextContact:'2026-04-03',cycle:30,
+   history:[{date:'2025-02-01',type:'미팅',memo:'대행 범위 논의. 결론 미정.'}],
+   plans:[{date:'2026-04-03',tag:'관계 회복',msg:'오랜만의 안부 연락. 통합 마케팅 제안 미팅 제안.'}]},
+  {id:9,name:'여기어때컴퍼니',agency:'오크라',contact:'강석우 팀장',
+   statusText:'2분기 내 재확인 필요',
+   notes:'25년 7월 대면 미팅. 당시 오크라와 계약 중. PT 계획없음 확인. 마지막 연락 26년 1월.',
+   heat:'cold',pt:'yes',lastContact:'2026-01-10',nextContact:'2026-04-10',cycle:45,
+   history:[
+     {date:'2026-01-10',type:'문자',memo:'연초 안부 인사.'},
+     {date:'2025-07-15',type:'미팅',memo:'대면 미팅. 오크라 계약 중. PT 계획 없음 확인.'}
+   ],
+   plans:[{date:'2026-04-10',tag:'2분기 확인',msg:'여행·레저 성수기. 캠페인 전략 인사이트 공유. PT 계획 변화 탐색.'}]},
+];
+
+// ═══════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════
+
+let data = JSON.parse(localStorage.getItem('ae_crm_v2') || 'null') || INITIAL;
+let currentTab = 'all';
+let currentSheetId = null;
+let currentSheetTab = 'info';
+let editingId = null;
+
+const save = () => localStorage.setItem('ae_crm_v2', JSON.stringify(data));
+const getById = id => data.find(a => a.id === id);
+
+// ── date utils ──
+const today = (() => { const d = new Date(); d.setHours(0,0,0,0); return d; })();
+const todayStr = () => today.toISOString().slice(0,10);
+const dayDiff = s => { if(!s) return null; const d = new Date(s); d.setHours(0,0,0,0); return Math.round((d-today)/86400000); };
+const fmt = s => s ? s.slice(0,10) : '-';
+const addDays = (s, n) => { const d = s ? new Date(s) : new Date(today); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); };
+
+// ── heat → cycle (days) ──
+const HEAT_CYCLE = { hot: 14, warm: 28, cold: 42, pending: 14, contact: 14 };
+const HEAT_LABEL = { hot: 'HOT 2주', warm: 'WARM 4주', cold: 'COLD 6주', pending: 'PT준비 2주', contact: 'PT진행 2주' };
+const heatCycle = heat => HEAT_CYCLE[heat] || 30;
+
+// ── computed lists ──
+const urgentList = () => data.filter(a => { const d=dayDiff(a.nextContact); return d===null||d<=0; });
+const weekList   = () => data.filter(a => { const d=dayDiff(a.nextContact); return d!==null&&d>0&&d<=7; });
+const ptList     = () => data.filter(a => a.pt!=='no');
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+
+window.addEventListener('load', () => {
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
+  renderAll();
+  checkAlarmBanner();
+});
+
+function renderAll() {
+  renderKPI();
+  renderList();
+  renderTabBadges();
+  renderAlarmBadge();
+}
+
+// ═══════════════════════════════════════════════
+// KPI
+// ═══════════════════════════════════════════════
+
+function renderKPI() {
+  document.getElementById('kpi-total').textContent = data.length;
+  document.getElementById('kpi-urgent').textContent = urgentList().length;
+  document.getElementById('kpi-week').textContent = weekList().length;
+  document.getElementById('kpi-pt').textContent = ptList().length;
+}
+
+function renderTabBadges() {
+  const u = urgentList().length;
+  const w = weekList().length;
+  const ub = document.getElementById('badge-urgent');
+  const wb = document.getElementById('badge-week');
+  ub.textContent = u; ub.classList.toggle('show', u > 0);
+  wb.textContent = w; wb.classList.toggle('show', w > 0);
+}
+
+function renderAlarmBadge() {
+  const u = urgentList().length;
+  const badge = document.getElementById('alarm-badge');
+  badge.textContent = u;
+  badge.style.display = u > 0 ? 'flex' : 'none';
+}
+
+// ═══════════════════════════════════════════════
+// ALARM BANNER
+// ═══════════════════════════════════════════════
+
+function checkAlarmBanner() {
+  const dismissed = localStorage.getItem('ae_banner_dismissed');
+  const todayKey = todayStr();
+  if(dismissed === todayKey) return;
+
+  const urgent = urgentList();
+  if(!urgent.length) return;
+
+  const overdue = urgent.filter(a => { const d=dayDiff(a.nextContact); return d!==null&&d<0; });
+  const todayDue = urgent.filter(a => dayDiff(a.nextContact)===0);
+  const noDate = urgent.filter(a => !a.nextContact);
+
+  let msg = '';
+  if(overdue.length) msg += `<strong>${overdue.map(a=>a.name).slice(0,2).join(', ')}${overdue.length>2?` 외 ${overdue.length-2}곳`:''}</strong> — 연락일 초과 `;
+  if(todayDue.length) msg += `<strong>${todayDue.map(a=>a.name).join(', ')}</strong> — 오늘 연락 예정 `;
+  if(noDate.length) msg += `<strong>${noDate.length}곳</strong> 연락일 미설정`;
+
+  document.getElementById('alarm-banner-text').innerHTML = `🔔 ${msg}`;
+  document.getElementById('alarm-banner').classList.add('show');
+}
+
+function closeBanner() {
+  document.getElementById('alarm-banner').classList.remove('show');
+  localStorage.setItem('ae_banner_dismissed', todayStr());
+}
+
+function goToAlarms() {
+  closeBanner();
+  setTab('urgent', document.getElementById('tab-urgent'));
+}
+
+// ═══════════════════════════════════════════════
+// LIST
+// ═══════════════════════════════════════════════
+
+function getFiltered() {
+  let list = currentTab === 'urgent' ? urgentList()
+           : currentTab === 'week'   ? weekList()
+           : currentTab === 'pt'     ? ptList()
+           : [...data];
+  const q = document.getElementById('search-input').value.trim().toLowerCase();
+  if(q) list = list.filter(a =>
+    a.name.toLowerCase().includes(q) ||
+    (a.contact||'').toLowerCase().includes(q) ||
+    (a.agency||'').toLowerCase().includes(q)
+  );
+  // sort: urgent first
+  list.sort((a,b) => {
+    const da = dayDiff(a.nextContact) ?? -999;
+    const db = dayDiff(b.nextContact) ?? -999;
+    return da - db;
+  });
+  return list;
+}
+
+const heatDot = h => `<div class="card-heat-dot heat-${h}"></div>`;
+const heatBadge = h => {
+  const m = {hot:'badge-hot',warm:'badge-warm',cold:'badge-cold',pending:'badge-pending',contact:'badge-contact'};
+  const l = {hot:'HOT',warm:'WARM',cold:'COLD',pending:'PT준비',contact:'PT진행'};
+  return `<span class="badge ${m[h]||''}">${l[h]||h}</span>`;
+};
+
+function nextLabel(a) {
+  const d = dayDiff(a.nextContact);
+  if(d===null||!a.nextContact) return `<span class="card-next-label next-overdue">날짜 미설정</span>`;
+  if(d<0) return `<span class="card-next-label next-overdue">${Math.abs(d)}일 초과!</span>`;
+  if(d===0) return `<span class="card-next-label next-overdue">오늘!</span>`;
+  if(d<=7) return `<span class="card-next-label next-soon">${d}일 후</span>`;
+  return `<span class="card-next-label next-ok">${d}일 후</span>`;
+}
+
+function cardClass(a) {
+  const d = dayDiff(a.nextContact);
+  if(d===null||d<=0) return 'adv-card urgent';
+  if(d<=7) return 'adv-card soon';
+  return 'adv-card';
+}
+
+function renderList() {
+  const list = getFiltered();
+  const container = document.getElementById('list-container');
+
+  if(!list.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div>해당 광고주가 없습니다</div>`;
+    return;
+  }
+
+  // group by urgency when viewing all
+  if(currentTab === 'all' && !document.getElementById('search-input').value.trim()) {
+    const urg = list.filter(a => { const d=dayDiff(a.nextContact); return d===null||d<=0; });
+    const soon = list.filter(a => { const d=dayDiff(a.nextContact); return d!==null&&d>0&&d<=7; });
+    const rest = list.filter(a => { const d=dayDiff(a.nextContact); return d!==null&&d>7; });
+
+    let html = '';
+    if(urg.length) html += `<div class="list-section-label">⚡ 즉시 연락 필요</div>` + urg.map(cardHtml).join('');
+    if(soon.length) html += `<div class="list-section-label">📅 이번 주 예정</div>` + soon.map(cardHtml).join('');
+    if(rest.length) html += `<div class="list-section-label">○ 전체</div>` + rest.map(cardHtml).join('');
+    container.innerHTML = html;
+  } else {
+    container.innerHTML = list.map(cardHtml).join('');
+  }
+}
+
+function cardHtml(a) {
+  const ptChip = a.pt==='yes' ? '<span class="pt-chip pt-yes">🎯 PT</span>'
+               : a.pt==='direct' ? '<span class="pt-chip pt-direct">🟢 수의</span>' : '';
+  return `
+  <div class="${cardClass(a)}" onclick="openSheet(${a.id})">
+    <div class="card-top">
+      ${heatDot(a.heat)}
+      <div class="card-main">
+        <div class="card-name">${a.name}</div>
+        <div class="card-meta">
+          <span>${a.contact||'담당자 미확인'}</span>
+          ${a.agency&&a.agency!=='-' ? `<span class="card-meta-sep">·</span><span>${a.agency}</span>` : ''}
+          <span class="card-meta-sep">·</span>
+          ${heatBadge(a.heat)}
+        </div>
+      </div>
+      ${nextLabel(a)}
+    </div>
+    <div class="card-bottom">
+      <div class="card-status">${a.statusText||'개발현황 메모 없음'}</div>
+      ${ptChip}
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════
+// TAB
+// ═══════════════════════════════════════════════
+
+function setTab(tab, el) {
+  currentTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderList();
+}
+
+// ═══════════════════════════════════════════════
+// DETAIL SHEET
+// ═══════════════════════════════════════════════
+
+function openSheet(id) {
+  currentSheetId = id;
+  currentSheetTab = 'info';
+  const a = getById(id);
+  document.getElementById('s-name').textContent = a.name;
+  document.getElementById('s-agency').textContent = a.agency&&a.agency!=='-' ? `현대행사: ${a.agency}` : '현대행사 없음';
+  document.querySelectorAll('.sheet-tab').forEach((t,i) => t.classList.toggle('active', i===0));
+  renderSheetContent();
+  document.getElementById('detail-sheet').classList.add('open');
+}
+
+function closeSheet() {
+  document.getElementById('detail-sheet').classList.remove('open');
+  currentSheetId = null;
+}
+
+function setSheetTab(tab, el) {
+  currentSheetTab = tab;
+  document.querySelectorAll('.sheet-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderSheetContent();
+}
+
+function renderSheetContent() {
+  const a = getById(currentSheetId);
+  const c = document.getElementById('sheet-content');
+  if(currentSheetTab === 'info') c.innerHTML = sheetInfo(a);
+  else if(currentSheetTab === 'plan') c.innerHTML = sheetPlan(a);
+  else if(currentSheetTab === 'log') c.innerHTML = sheetLog(a);
+  else if(currentSheetTab === 'write') c.innerHTML = sheetWrite(a);
+}
+
+function sheetInfo(a) {
+  const d = dayDiff(a.nextContact);
+  const nextStr = !a.nextContact ? '미설정' :
+    d===0 ? `오늘 (${fmt(a.nextContact)})` :
+    d<0 ? `${Math.abs(d)}일 초과 (${fmt(a.nextContact)})` :
+    `${fmt(a.nextContact)} — ${d}일 후`;
+  return `
+  <div class="sheet-section">
+    <div class="s-label">기본 정보</div>
+    <div class="info-grid">
+      <div class="info-row"><div class="info-key">담당자</div><div class="info-val">${a.contact||'-'}</div></div>
+      <div class="info-row"><div class="info-key">현대행사</div><div class="info-val">${a.agency||'-'}</div></div>
+      <div class="info-row"><div class="info-key">상태</div><div class="info-val">${heatBadge(a.heat)}</div></div>
+      <div class="info-row"><div class="info-key">PT여부</div><div class="info-val">${a.pt==='yes'?'🎯 PT 대상':a.pt==='direct'?'🟢 수의 영입':'해당 없음'}</div></div>
+      <div class="info-row"><div class="info-key">개발현황</div><div class="info-val">${a.statusText||'-'}</div></div>
+      <div class="info-row"><div class="info-key">마지막 연락</div><div class="info-val">${fmt(a.lastContact)}</div></div>
+      <div class="info-row"><div class="info-key">다음 연락</div><div class="info-val" style="color:${d===null||d<=0?'var(--red)':d<=7?'var(--orange)':'var(--text)'}">${nextStr}</div></div>
+      <div class="info-row"><div class="info-key">연락 주기</div><div class="info-val">${HEAT_LABEL[a.heat]||''} · 매 ${heatCycle(a.heat)}일</div></div>
+    </div>
+  </div>
+  <div class="sheet-section">
+    <div class="s-label">참고사항</div>
+    <div style="font-size:13px;color:var(--text2);line-height:1.6">${a.notes||'메모 없음'}</div>
+  </div>
+  <div class="sheet-section">
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-secondary" style="flex:1" onclick="openEditModal(${a.id})">✏️ 정보 수정</button>
+      <button class="btn btn-danger" onclick="deleteAdv(${a.id})">삭제</button>
+    </div>
+  </div>`;
+}
+
+function sheetPlan(a) {
+  const plans = a.plans||[];
+  if(!plans.length) return `<div class="sheet-section"><div class="empty-state" style="padding:32px 0"><div class="empty-icon">📋</div>등록된 연락 계획이 없습니다</div></div>`;
+  return `<div class="sheet-section">
+    <div class="s-label">연락 계획 (${plans.length}건)</div>
+    ${plans.map(p=>`
+      <div class="plan-card">
+        <div class="plan-date">${p.date}</div>
+        <div class="plan-tag">${p.tag}</div>
+        <div class="plan-msg">${p.msg}</div>
+      </div>
+    `).join('')}
+  </div>`;
+}
+
+function sheetLog(a) {
+  const hist = [...(a.history||[])].reverse();
+  if(!hist.length) return `<div class="sheet-section"><div class="empty-state" style="padding:32px 0"><div class="empty-icon">💬</div>연락 이력이 없습니다</div></div>`;
+  return `<div class="sheet-section">
+    <div class="s-label">연락 이력 (${hist.length}건)</div>
+    ${hist.map(h=>`
+      <div class="hist-item">
+        <div class="hist-date">${h.date}</div>
+        <div class="hist-body">
+          <div class="hist-type">${h.type}</div>
+          <div class="hist-memo">${h.memo}</div>
+        </div>
+      </div>
+    `).join('')}
+  </div>`;
+}
+
+function sheetWrite(a) {
+  const isPtState = a.heat === 'pending' || a.heat === 'contact';
+  const cycle = heatCycle(a.heat);
+  const autoNext = isPtState ? '' : addDays(todayStr(), cycle);
+  return `
+  <div class="sheet-section">
+    <div class="s-label">연락 기록 추가</div>
+    <div class="log-form" id="log-form">
+      <div>
+        <div class="form-label">연락 수단</div>
+        <select class="form-select" id="lw-type">
+          <option>문자</option><option>카카오톡</option><option>통화</option>
+          <option>이메일</option><option>미팅</option><option>PT</option>
+        </select>
+      </div>
+      <div>
+        <div class="form-label">연락 날짜</div>
+        <input class="form-input" type="date" id="lw-date" value="${todayStr()}">
+      </div>
+      <div>
+        <div class="form-label">주요 내용 / 반응 / 결과</div>
+        <textarea class="form-textarea" id="lw-memo" placeholder="예: 봄 안부 문자 발송. 담당자 회신 있음. PT 시점 하반기로 언급."></textarea>
+      </div>
+      <div>
+        <div class="form-label">다음 연락 예정일</div>
+        <input class="form-input" type="date" id="lw-next" value="${autoNext}"
+          placeholder="${isPtState ? 'PT 일정에 맞게 직접 지정' : ''}"
+          style="${isPtState ? 'border-color:var(--purple)' : ''}">
+        ${isPtState
+          ? `<div class="auto-chip" style="color:var(--purple)">🟣 PT 상태 — 다음 연락일을 직접 지정해주세요</div>`
+          : `<div class="auto-chip">⚡ ${HEAT_LABEL[a.heat]||''} 기준 자동계산 — <span>${autoNext}</span></div>`
+        }
+      </div>
+      <button class="btn btn-primary" onclick="saveLog(${a.id})">기록 저장 →</button>
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════
+// LOG SAVE
+// ═══════════════════════════════════════════════
+
+function saveLog(id) {
+  const a = getById(id);
+  const type = document.getElementById('lw-type').value;
+  const date = document.getElementById('lw-date').value;
+  const memo = document.getElementById('lw-memo').value.trim();
+  const next = document.getElementById('lw-next').value;
+  if(!memo) { toast('연락 내용을 입력해주세요.'); return; }
+  if(!date) { toast('날짜를 선택해주세요.'); return; }
+  const isPtState = a.heat === 'pending' || a.heat === 'contact';
+  if(isPtState && !next) { toast('🟣 PT 상태는 다음 연락일을 직접 지정해주세요.'); return; }
+
+  a.history.push({date, type, memo});
+  a.lastContact = date;
+  // next contact: use input value (auto-filled by heat cycle, user may override)
+  if(next) a.nextContact = next;
+
+  save();
+  renderAll();
+  toast(`✅ ${a.name} 연락 기록 저장 완료`);
+
+  // switch to log tab
+  currentSheetTab = 'log';
+  document.querySelectorAll('.sheet-tab').forEach((t,i) => t.classList.toggle('active', i===2));
+  renderSheetContent();
+  checkAlarmBanner();
+}
+
+// ═══════════════════════════════════════════════
+// ADD / EDIT MODAL
+// ═══════════════════════════════════════════════
+
+function openAddModal() {
+  editingId = null;
+  document.getElementById('modal-title').textContent = '광고주 추가';
+  ['m-name','m-agency','m-contact','m-status','m-notes'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('m-heat').value = 'cold';
+  document.getElementById('m-pt').value = 'no';
+  document.getElementById('m-next').value = addDays(todayStr(), heatCycle('cold'));
+  updateCycleHint();
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function openEditModal(id) {
+  editingId = id;
+  const a = getById(id);
+  document.getElementById('modal-title').textContent = '정보 수정';
+  document.getElementById('m-name').value = a.name||'';
+  document.getElementById('m-agency').value = a.agency||'';
+  document.getElementById('m-contact').value = a.contact||'';
+  document.getElementById('m-status').value = a.statusText||'';
+  document.getElementById('m-notes').value = a.notes||'';
+  document.getElementById('m-heat').value = a.heat||'cold';
+  document.getElementById('m-pt').value = a.pt||'no';
+  document.getElementById('m-next').value = a.nextContact||'';
+  updateCycleHint();
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function saveModal() {
+  const name = document.getElementById('m-name').value.trim();
+  if(!name) { toast('광고주명을 입력해주세요.'); return; }
+  const fields = {
+    name, agency: document.getElementById('m-agency').value,
+    contact: document.getElementById('m-contact').value,
+    statusText: document.getElementById('m-status').value,
+    notes: document.getElementById('m-notes').value,
+    heat: document.getElementById('m-heat').value,
+    pt: document.getElementById('m-pt').value,
+    cycle: heatCycle(document.getElementById('m-heat').value),
+    nextContact: document.getElementById('m-next').value,
+  };
+  if(editingId) {
+    Object.assign(getById(editingId), fields);
+    toast(`✅ ${name} 정보 수정 완료`);
+  } else {
+    const newId = Math.max(...data.map(a=>a.id), 0)+1;
+    data.push({id:newId, lastContact:'', history:[], plans:[], ...fields});
+    toast(`✅ ${name} 추가 완료`);
+  }
+  save(); closeModal(); renderAll();
+  if(editingId && currentSheetId===editingId) renderSheetContent();
+}
+
+function updateCycleHint() {
+  const heat = document.getElementById('m-heat').value;
+  const cycle = heatCycle(heat);
+  const weeks = Math.round(cycle/7);
+  const el = document.getElementById('cycle-hint');
+  if(el) el.innerHTML = `⚡ ${HEAT_LABEL[heat]||heat} 기준 — 자동 연락주기 <span>${cycle}일 (${weeks}주)</span>`;
+}
+
+function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); }
+function closeModalOutside(e) { if(e.target===document.getElementById('modal-overlay')) closeModal(); }
+
+// ═══════════════════════════════════════════════
+// DELETE
+// ═══════════════════════════════════════════════
+
+function deleteAdv(id) {
+  const a = getById(id);
+  if(!confirm(`"${a.name}"을 삭제할까요?`)) return;
+  data = data.filter(x => x.id !== id);
+  save(); closeSheet(); renderAll();
+  toast(`🗑️ ${a.name} 삭제 완료`);
+}
+
+// ═══════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+// ═══════════════════════════════════════════════
+// KEYBOARD / SWIPE CLOSE
+// ═══════════════════════════════════════════════
+
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape') { closeSheet(); closeModal(); }
+});
+
+// swipe down to close sheet
+let touchStartY = 0;
+document.getElementById('sheet-body').addEventListener('touchstart', e => {
+  touchStartY = e.touches[0].clientY;
+}, {passive:true});
+document.getElementById('sheet-body').addEventListener('touchend', e => {
+  const dy = e.changedTouches[0].clientY - touchStartY;
+  if(dy > 80 && document.getElementById('sheet-content').scrollTop <= 0) closeSheet();
+}, {passive:true});
+</script>
+</body>
+</html>
